@@ -10,7 +10,14 @@ A pretend AI chat for pranking friends. Every "AI" reply is typed by you, live.
 - Click a chat, type a reply, press Enter. It appears on their screen as GubbyGPT.
 - If you refresh the dashboard tab you stay on the dashboard. Close the tab to leave it.
 
-Each friend's chat is saved, so refreshing the page keeps it. "New chat" starts a fresh one (the old one stays on your dashboard).
+Each friend's chat is saved, so refreshing the page keeps it.
+
+## Group chats
+
+- In **Settings** (bottom left) friends can change their name.
+- **+ New group chat** makes a group. You pick a name and tick the people to add (anyone who has visited the site; online people are listed first).
+- In a group, **Add people** adds more people, and **Group settings** renames the group or leaves it.
+- GubbyGPT is in every group. Groups show on your dashboard with a "Group" tag, and you reply the same way.
 
 ## Saving
 

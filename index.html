@@ -7,18 +7,19 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff7a59'/%3E%3Cstop offset='1' stop-color='%23ffb347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4c15 0 28 10 28 27 0 18-12 29-28 29S4 49 4 31C4 14 17 4 32 4z' fill='url(%23g)'/%3E%3Ccircle cx='23' cy='30' r='5' fill='%23fff'/%3E%3Ccircle cx='41' cy='30' r='5' fill='%23fff'/%3E%3Ccircle cx='24' cy='31' r='2.5' fill='%232b2140'/%3E%3Ccircle cx='42' cy='31' r='2.5' fill='%232b2140'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #fbf7f2; --panel: #ffffff; --text: #2b2140; --muted: #8a8197;
-    --line: #ece4da; --accent: #ff7a59; --accent2: #ffb347; --user: #2b2140;
+    --bg: #fbf7f2; --panel: #ffffff; --side: #f4ede4; --text: #2b2140; --muted: #8a8197;
+    --line: #ece4da; --accent: #ff7a59; --accent2: #ffb347; --user: #2b2140; --other: #efe7dc;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--text); }
   .hidden { display: none !important; }
   button { font: inherit; cursor: pointer; }
+  input { font: inherit; }
   .grad { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
 
   /* ---------- loading ---------- */
-  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--bg); z-index: 10; transition: opacity .3s; }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--bg); z-index: 20; transition: opacity .3s; }
   #loading .logo { width: 84px; height: 84px; animation: bob 1.4s ease-in-out infinite; }
   #loading h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
   .bar { width: 180px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
@@ -27,22 +28,52 @@
   @keyframes bob { 50% { transform: translateY(-8px) scale(1.04, .96); } }
 
   /* ---------- visitor chat ---------- */
-  #chat { display: flex; flex-direction: column; height: 100%; }
-  header { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  #chat { display: flex; height: 100%; }
+  #side { width: 260px; flex: none; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .sideTop { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+  .sideTop .logo { width: 30px; height: 30px; }
+  .sideTop b { font-size: 18px; }
+  #newGroup { margin: 4px 12px 10px; text-align: left; }
+  #chatList { flex: 1; overflow-y: auto; padding: 0 8px; }
+  .ci { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
+  .ci:hover { background: #ece3d7; }
+  .ci.sel { background: #e6dccd; }
+  .ci .ic { width: 28px; height: 28px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; }
+  .ci .ic svg { width: 28px; height: 28px; }
+  .ci .nm { flex: 1; min-width: 0; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ci .new { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+  .sideLabel { font-size: 12px; color: var(--muted); padding: 12px 10px 4px; }
+  #meBtn { margin: 10px 12px 14px; display: flex; align-items: center; gap: 10px; text-align: left; }
+  #meBtn .ic { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+  #meBtn span.n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-height: 58px; }
   header .logo { width: 32px; height: 32px; }
   header b { font-size: 18px; }
   header .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; }
   header .sp { flex: 1; }
+  .titleBox { min-width: 0; }
+  .titleBox b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #subTitle { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #menuBtn { display: none; }
   .btn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 14px; }
   .btn:hover { background: #f6f0e8; }
+  .btn.main { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.main:hover { background: #f26c4b; }
+  .btn.danger { color: #c8344a; }
   #msgs { flex: 1; overflow-y: auto; padding: 24px 16px; }
-  .inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
   .row { display: flex; gap: 12px; align-items: flex-start; }
-  .row.user { justify-content: flex-end; }
+  .row.mine { justify-content: flex-end; }
   .row .av { width: 30px; height: 30px; flex: none; margin-top: 2px; }
-  .bubble { white-space: pre-wrap; word-wrap: break-word; line-height: 1.55; font-size: 15.5px; max-width: 85%; }
-  .row.user .bubble { background: var(--user); color: #fff; padding: 10px 15px; border-radius: 18px 18px 4px 18px; }
-  .row.ai .bubble { padding-top: 5px; }
+  .row .uav { width: 30px; height: 30px; flex: none; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 18px; }
+  .who { font-size: 12.5px; color: var(--muted); margin: 0 0 3px 4px; }
+  .bubble { white-space: pre-wrap; word-wrap: break-word; line-height: 1.55; font-size: 15.5px; }
+  .row.mine .bubble { background: var(--user); color: #fff; padding: 10px 15px; border-radius: 18px 18px 4px 18px; max-width: 85%; }
+  .row.other > div { max-width: 80%; }
+  .row.other .bubble { background: var(--other); padding: 10px 15px; border-radius: 18px 18px 18px 4px; }
+  .row.ai .bubble { padding-top: 5px; max-width: 85%; }
+  .sys { text-align: center; font-size: 12.5px; color: var(--muted); }
   .cursor::after { content: "▍"; color: var(--accent); animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .thinking { color: var(--muted); padding-top: 6px; font-size: 15px; }
@@ -52,16 +83,38 @@
   #empty { text-align: center; margin-top: 12vh; }
   #empty .logo { width: 64px; height: 64px; }
   #empty h2 { margin: 12px 0 22px; font-weight: 600; }
+  #empty p { color: var(--muted); margin-top: -10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 9px 14px; font-size: 14px; color: var(--text); }
   .chip:hover { border-color: var(--accent); }
   footer { padding: 10px 16px 14px; }
   .box { max-width: 760px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 8px 8px 8px 16px; box-shadow: 0 2px 10px rgba(43,33,64,.05); }
   .box:focus-within { border-color: #f3c2ad; }
-  textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; font-size: 15.5px; background: transparent; color: var(--text); max-height: 180px; padding: 7px 0; }
+  #input { flex: 1; border: 0; outline: 0; resize: none; font: inherit; font-size: 15.5px; background: transparent; color: var(--text); max-height: 180px; padding: 7px 0; }
   .send { width: 36px; height: 36px; border-radius: 50%; border: 0; color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
   .send:disabled { opacity: .35; cursor: default; }
   .note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+  /* dialogs */
+  #modalBg { position: fixed; inset: 0; background: rgba(43,33,64,.35); display: flex; align-items: center; justify-content: center; z-index: 15; padding: 16px; }
+  #modal { background: var(--panel); border-radius: 16px; width: 100%; max-width: 400px; max-height: 85vh; display: flex; flex-direction: column; padding: 20px; gap: 12px; box-shadow: 0 10px 40px rgba(43,33,64,.2); }
+  #modal h3 { margin: 0; font-size: 18px; }
+  #modal label { font-size: 13px; color: var(--muted); }
+  #modal input[type=text] { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; outline: 0; color: var(--text); }
+  #modal input[type=text]:focus { border-color: #f3c2ad; }
+  .people { overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; min-height: 60px; max-height: 280px; }
+  .person { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 14.5px; }
+  .person:last-child { border-bottom: 0; }
+  .person:hover { background: #faf5ef; }
+  .person .uic { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+  .person .pn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .person .st { font-size: 12px; color: var(--muted); }
+  .person .st.on { color: #1f9d5c; }
+  .person input { width: 17px; height: 17px; accent-color: var(--accent); }
+  .nobody { padding: 14px; color: var(--muted); font-size: 14px; }
+  .mbtns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .mbtns .sp { flex: 1; }
+  .err { color: #c8344a; font-size: 13px; min-height: 0; }
 
   /* ---------- operator dashboard ---------- */
   #dash { display: flex; flex-direction: column; height: 100%; background: #1d1828; color: #eee8f5; }
@@ -78,27 +131,36 @@
   .item .dot { width: 9px; height: 9px; border-radius: 50%; background: #4a4060; flex: none; }
   .item .dot.on { background: #30c07a; }
   .item .txt { flex: 1; min-width: 0; }
-  .item .nm { font-weight: 600; font-size: 14px; }
+  .item .nm { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .gt { font-size: 11px; font-weight: 600; background: #4a4060; color: #e0d6ef; border-radius: 6px; padding: 1px 6px; margin-right: 5px; }
   .item .pv { font-size: 13px; color: #9c91ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .badge { background: var(--accent); color: #fff; border-radius: 10px; font-size: 12px; font-weight: 700; padding: 1px 7px; }
   .noChats { padding: 20px; color: #9c91ae; font-size: 14px; }
   #pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   #paneHead { padding: 12px 18px; border-bottom: 1px solid #352d45; display: flex; align-items: center; gap: 10px; min-height: 52px; }
   #paneHead .sp { flex: 1; }
+  #paneInfo { min-width: 0; }
+  #paneOnline { font-size: 12.5px; color: #9c91ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #opMsgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
   .om { max-width: 75%; padding: 9px 13px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; font-size: 15px; line-height: 1.45; }
   .om.user { background: #352d45; align-self: flex-start; }
   .om.ai { background: linear-gradient(135deg, #e86a4b, #e99a35); align-self: flex-end; }
+  .om.sys { align-self: center; background: none; color: #9c91ae; font-size: 12.5px; padding: 2px; }
+  .om .sn { display: block; font-size: 12px; font-weight: 700; color: #ffb38f; margin-bottom: 2px; }
   .om small { display: block; font-size: 11px; opacity: .6; margin-top: 3px; }
   #opForm { display: flex; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid #352d45; }
-  #opText { flex: 1; background: #262033; border: 1px solid #3d3450; border-radius: 12px; color: #eee8f5; padding: 10px 12px; max-height: 160px; }
+  #opText { flex: 1; background: #262033; border: 1px solid #3d3450; border-radius: 12px; color: #eee8f5; padding: 10px 12px; max-height: 160px; font: inherit; }
   #opForm button, #dash .btn { background: #30283f; border: 1px solid #4a4060; color: #eee8f5; border-radius: 10px; padding: 8px 14px; }
   #opForm button.go { background: var(--accent); border-color: var(--accent); font-weight: 600; }
   .hint { color: #9c91ae; font-size: 13px; padding: 0 18px 4px; min-height: 18px; }
   #backBtn { display: none; }
-  #toast { position: fixed; right: 16px; bottom: 16px; background: #30283f; border: 1px solid var(--accent); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 14px; max-width: 320px; cursor: pointer; opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; }
+  #toast { position: fixed; right: 16px; bottom: 16px; background: #30283f; border: 1px solid var(--accent); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 14px; max-width: 320px; cursor: pointer; opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; z-index: 30; }
   #toast.show { opacity: 1; transform: none; pointer-events: auto; }
-  @media (max-width: 700px) {
+  #toast.light { background: var(--panel); color: var(--text); box-shadow: 0 6px 24px rgba(43,33,64,.15); }
+  @media (max-width: 760px) {
+    #side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 12; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 30px rgba(43,33,64,.2); }
+    #side.open { transform: none; }
+    #menuBtn { display: inline-block; }
     #list { width: 100%; }
     .dmain.open #list { display: none; }
     .dmain:not(.open) #pane { display: none; }
@@ -131,34 +193,35 @@
 
 <!-- visitor chat -->
 <div id="chat" class="hidden">
-  <header>
-    <svg class="logo"><use href="#gubby"/></svg>
-    <b>GubbyGPT</b><span class="tag">Gubby 4.2</span>
-    <span class="sp"></span>
-    <button class="btn" id="newChat">New chat</button>
-  </header>
-  <div id="msgs"><div class="inner" id="msgList">
-    <div id="empty">
-      <svg class="logo"><use href="#gubby"/></svg>
-      <h2>What can I help with?</h2>
-      <div class="chips">
-        <button class="chip">Tell me a fun fact</button>
-        <button class="chip">Help with my homework</button>
-        <button class="chip">Write a short poem</button>
-        <button class="chip">Who are you?</button>
+  <aside id="side">
+    <div class="sideTop"><svg class="logo"><use href="#gubby"/></svg><b>GubbyGPT</b></div>
+    <button class="btn" id="newGroup">+ New group chat</button>
+    <div id="chatList"></div>
+    <button class="btn" id="meBtn"><span class="ic" id="meIc"></span><span class="n" id="meName"></span><span>Settings</span></button>
+  </aside>
+  <div id="main">
+    <header>
+      <button class="btn" id="menuBtn">☰</button>
+      <svg class="logo" id="headLogo"><use href="#gubby"/></svg>
+      <div class="titleBox"><b id="title">GubbyGPT</b><div id="subTitle"></div></div>
+      <span class="tag" id="modelTag">Gubby 4.2</span>
+      <span class="sp"></span>
+      <button class="btn" id="addBtn">Add people</button>
+      <button class="btn" id="groupBtn">Group settings</button>
+    </header>
+    <div id="msgs"><div class="inner" id="msgList"></div></div>
+    <footer>
+      <div class="box">
+        <textarea id="input" rows="1" placeholder="Message GubbyGPT"></textarea>
+        <button class="send grad" id="sendBtn" disabled title="Send">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
       </div>
-    </div>
-  </div></div>
-  <footer>
-    <div class="box">
-      <textarea id="input" rows="1" placeholder="Message GubbyGPT"></textarea>
-      <button class="send grad" id="sendBtn" disabled title="Send">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-      </button>
-    </div>
-    <div class="note">GubbyGPT can make mistakes.</div>
-  </footer>
+      <div class="note">GubbyGPT can make mistakes.</div>
+    </footer>
+  </div>
 </div>
+<div id="modalBg" class="hidden"><div id="modal"></div></div>
 
 <!-- operator dashboard -->
 <div id="dash" class="hidden">
@@ -172,7 +235,7 @@
   <div class="dmain" id="dmain">
     <div id="list"></div>
     <div id="pane">
-      <div id="paneHead"><button class="btn" id="backBtn">‹</button><b id="paneName">Pick a chat</b><span id="paneOnline"></span><span class="sp"></span><button class="btn" id="delBtn">Delete</button></div>
+      <div id="paneHead"><button class="btn" id="backBtn">‹</button><div id="paneInfo"><b id="paneName">Pick a chat</b><div id="paneOnline"></div></div><span class="sp"></span><button class="btn" id="delBtn">Delete</button></div>
       <div id="opMsgs"></div>
       <div class="hint" id="hint"></div>
       <form id="opForm">
@@ -189,6 +252,10 @@ const $ = id => document.getElementById(id);
 const wsUrl = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const avatar = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'av'); s.innerHTML = '<use href="#gubby"/>'; return s; };
+const COLORS = ['#7c5cff', '#2f9e8f', '#e0577a', '#3b82c4', '#c47a1f', '#8a4fbf', '#4a9d3f', '#d0533a'];
+const colorOf = vid => { let h = 0; for (const ch of vid || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+const initial = name => (name || '?').trim().charAt(0).toUpperCase() || '?';
+const timeOf = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 // ================= loading screen + secret code =================
 // Only a hash of the secret is kept in the page, so it can't be read from the source.
@@ -235,7 +302,15 @@ function newVid() { return Array.from(crypto.getRandomValues(new Uint8Array(12))
 let vid = localStorage.getItem('gubbyVid');
 if (!vid) { vid = newVid(); localStorage.setItem('gubbyVid', vid); }
 
-let vws = null, waiting = false, thinkingEl = null, typingQueue = [], typingNow = false;
+let vws = null;
+let users = {};     // vid -> { name, online }
+let myChats = {};   // id -> chat
+let cur = vid;      // open chat (your own GubbyGPT chat has your vid as its id)
+let fresh = {};     // id -> true when it has messages you haven't seen
+let thinkingEl = null, typingQueue = [], typingNow = false, typingToken = 0;
+
+const nameOf = v => (users[v] ? users[v].name : 'Someone');
+const vsend = obj => { if (vws && vws.readyState === 1) vws.send(JSON.stringify(obj)); };
 
 function startChat() {
   hideLoading();
@@ -249,38 +324,148 @@ function connectVisitor() {
   vws.onopen = () => vws.send(JSON.stringify({ t: 'visitor', vid }));
   vws.onmessage = ev => {
     const m = JSON.parse(ev.data);
-    if (m.t === 'history') {
-      // redraw everything (also after a reconnect)
-      [...$('msgList').querySelectorAll('.row')].forEach(r => r.remove());
-      thinkingEl = null; typingQueue = [];
-      m.msgs.forEach(msg => addRow(msg, false));
-      const last = m.msgs[m.msgs.length - 1];
-      setWaiting(!!last && last.from === 'user');
+    if (m.t === 'init') {
+      users = {}; m.users.forEach(u => users[u.vid] = u);
+      myChats = {}; m.chats.forEach(c => myChats[c.id] = c);
+      if (!myChats[cur]) cur = vid;
+      drawSide(); drawChat();
+    } else if (m.t === 'user') {
+      users[m.user.vid] = m.user;
+      drawSide(); drawChatHead();
+      if (myChats[cur] && myChats[cur].members.includes(m.user.vid)) redrawNames();
+      refreshModal();
     } else if (m.t === 'msg') {
-      if (m.msg.from === 'user') addRow(m.msg, false); // also shows it in other tabs
-      else { setWaiting(false); typingQueue.push(m.msg.text); runTyping(); }
+      const c = myChats[m.id]; if (!c) return;
+      c.msgs.push(m.msg);
+      if (m.id !== cur) { if (m.msg.vid !== vid) { fresh[m.id] = true; drawSide(); } return; }
+      if (m.msg.from === 'ai') { setThinking(false); typingQueue.push(m.msg.text); runTyping(); }
+      else { addRow(m.msg); updateThinking(); }
+    } else if (m.t === 'chatAdd') {
+      myChats[m.chat.id] = m.chat;
+      if (m.by === vid) { cur = m.chat.id; drawChat(); }
+      else { fresh[m.chat.id] = true; toast(nameOf(m.by) + ' added you to ' + m.chat.name, m.chat.id); }
+      drawSide();
+    } else if (m.t === 'chatRemove') {
+      delete myChats[m.id];
+      if (cur === m.id) { cur = vid; drawChat(); }
+      drawSide();
+    } else if (m.t === 'members') {
+      if (myChats[m.id]) { myChats[m.id].members = m.members; if (m.id === cur) drawChatHead(); refreshModal(); }
+    } else if (m.t === 'groupName') {
+      if (myChats[m.id]) { myChats[m.id].name = m.name; drawSide(); if (m.id === cur) drawChatHead(); }
     }
   };
   vws.onclose = () => setTimeout(connectVisitor, 1500);
 }
 
-function addRow(msg, animate) {
-  $('empty').classList.add('hidden');
-  if (msg.from === 'user') {
-    const row = el('div', 'row user'); row.appendChild(el('div', 'bubble', msg.text));
-    $('msgList').insertBefore(row, thinkingEl);
-    scrollDown();
-    return row;
-  }
-  const row = el('div', 'row ai'); row.appendChild(avatar());
-  const b = el('div', 'bubble', animate ? '' : msg.text); row.appendChild(b);
-  $('msgList').insertBefore(row, thinkingEl);
-  scrollDown();
-  return b;
+// ----- sidebar -----
+function chatTitle(c) { return c.type === 'solo' ? 'GubbyGPT' : c.name; }
+function drawSide() {
+  const list = $('chatList'); list.innerHTML = '';
+  const add = (c) => {
+    const it = el('div', 'ci' + (c.id === cur ? ' sel' : ''));
+    const ic = el('span', 'ic');
+    if (c.type === 'solo') ic.innerHTML = '<svg><use href="#gubby"/></svg>';
+    else { ic.textContent = initial(c.name); ic.style.background = colorOf(c.id); }
+    it.appendChild(ic);
+    it.appendChild(el('span', 'nm', chatTitle(c)));
+    if (fresh[c.id]) it.appendChild(el('span', 'new'));
+    it.onclick = () => { cur = c.id; delete fresh[c.id]; drawSide(); drawChat(); $('side').classList.remove('open'); $('input').focus(); };
+    list.appendChild(it);
+  };
+  if (myChats[vid]) add(myChats[vid]);
+  const groups = Object.values(myChats).filter(c => c.type === 'group')
+    .sort((a, b) => lastTs(b) - lastTs(a));
+  if (groups.length) list.appendChild(el('div', 'sideLabel', 'Group chats'));
+  groups.forEach(add);
+  $('meName').textContent = nameOf(vid);
+  $('meIc').textContent = initial(nameOf(vid));
+  $('meIc').style.background = colorOf(vid);
+}
+const lastTs = c => (c.msgs.length ? c.msgs[c.msgs.length - 1].ts : 0);
+
+// ----- open chat -----
+function drawChatHead() {
+  const c = myChats[cur];
+  const group = c && c.type === 'group';
+  $('title').textContent = c ? chatTitle(c) : 'GubbyGPT';
+  $('headLogo').classList.toggle('hidden', group);
+  $('modelTag').classList.toggle('hidden', group);
+  $('addBtn').classList.toggle('hidden', !group);
+  $('groupBtn').classList.toggle('hidden', !group);
+  if (group) {
+    const names = c.members.map(v => v === vid ? 'You' : nameOf(v));
+    $('subTitle').textContent = 'GubbyGPT, ' + names.join(', ');
+  } else $('subTitle').textContent = '';
+  $('input').placeholder = group ? 'Message ' + c.name : 'Message GubbyGPT';
 }
 
-function setWaiting(on) {
-  waiting = on;
+function drawChat() {
+  typingToken++; typingNow = false; typingQueue = [];
+  drawChatHead();
+  const list = $('msgList'); list.innerHTML = ''; thinkingEl = null;
+  const c = myChats[cur];
+  if (!c) return;
+  const real = c.msgs.filter(m => m.from !== 'sys');
+  if (!real.length) list.appendChild(emptyState(c));
+  c.msgs.forEach(m => addRow(m));
+  updateThinking();
+  scrollDown();
+}
+
+function emptyState(c) {
+  const e = el('div'); e.id = 'empty';
+  e.innerHTML = '<svg class="logo"><use href="#gubby"/></svg>';
+  if (c.type === 'group') {
+    e.appendChild(el('h2', null, c.name));
+    e.appendChild(el('p', null, 'GubbyGPT is in this chat too. Say hi.'));
+    return e;
+  }
+  e.appendChild(el('h2', null, 'What can I help with?'));
+  const chips = el('div', 'chips');
+  ['Tell me a fun fact', 'Help with my homework', 'Write a short poem', 'Who are you?'].forEach(t => {
+    const b = el('button', 'chip', t); b.onclick = () => sendVisitor(t); chips.appendChild(b);
+  });
+  e.appendChild(chips);
+  return e;
+}
+
+function addRow(msg, animate) {
+  const empty = $('empty'); if (empty && msg.from !== 'sys') empty.remove();
+  let row, target;
+  if (msg.from === 'sys') {
+    row = el('div', 'sys', msg.text);
+  } else if (msg.from === 'ai') {
+    row = el('div', 'row ai'); row.appendChild(avatar());
+    target = el('div', 'bubble', animate ? '' : msg.text); row.appendChild(target);
+  } else if (msg.vid === vid) {
+    row = el('div', 'row mine'); row.appendChild(el('div', 'bubble', msg.text));
+  } else {
+    row = el('div', 'row other');
+    const ic = el('div', 'uav', initial(nameOf(msg.vid))); ic.style.background = colorOf(msg.vid); ic.dataset.vid = msg.vid;
+    row.appendChild(ic);
+    const col = el('div'); const who = el('div', 'who', nameOf(msg.vid)); who.dataset.vid = msg.vid;
+    col.appendChild(who); col.appendChild(el('div', 'bubble', msg.text)); row.appendChild(col);
+  }
+  $('msgList').insertBefore(row, thinkingEl);
+  scrollDown();
+  return target;
+}
+
+// names can change while a chat is open
+function redrawNames() {
+  document.querySelectorAll('#msgList [data-vid]').forEach(n => {
+    n.textContent = n.classList.contains('uav') ? initial(nameOf(n.dataset.vid)) : nameOf(n.dataset.vid);
+  });
+}
+
+function updateThinking() {
+  const c = myChats[cur];
+  const real = c ? c.msgs.filter(m => m.from !== 'sys') : [];
+  const last = real[real.length - 1];
+  setThinking(!!last && last.from === 'user' && !typingNow);
+}
+function setThinking(on) {
   if (on && !thinkingEl) {
     thinkingEl = el('div', 'row ai'); thinkingEl.appendChild(avatar());
     const t = el('div', 'thinking', 'GubbyGPT is thinking'); const d = el('span', 'dots'); d.innerHTML = '<span></span><span></span><span></span>'; t.appendChild(d);
@@ -292,16 +477,18 @@ function setWaiting(on) {
 function runTyping() {
   if (typingNow || !typingQueue.length) return;
   typingNow = true;
+  const token = typingToken;
   const text = typingQueue.shift();
   const b = addRow({ from: 'ai', text }, true);
   b.classList.add('cursor');
   let i = 0;
   const step = () => {
+    if (token !== typingToken) return; // chat was switched
     i = Math.min(text.length, i + 1 + Math.floor(Math.random() * 3));
     b.textContent = text.slice(0, i);
     scrollDown();
     if (i < text.length) setTimeout(step, 18 + Math.random() * 30);
-    else { b.classList.remove('cursor'); typingNow = false; runTyping(); }
+    else { b.classList.remove('cursor'); typingNow = false; runTyping(); if (!typingNow) updateThinking(); }
   };
   setTimeout(step, 150);
 }
@@ -310,26 +497,127 @@ function scrollDown() { const m = $('msgs'); m.scrollTop = m.scrollHeight; }
 
 function sendVisitor(text) {
   text = text.trim();
-  if (!text || !vws || vws.readyState !== 1) return;
-  vws.send(JSON.stringify({ t: 'msg', text }));
+  if (!text || !vws || vws.readyState !== 1 || !myChats[cur]) return;
+  vsend({ t: 'msg', id: cur, text });
   $('input').value = ''; fitInput();
-  setWaiting(true);
 }
 function fitInput() { const t = $('input'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; $('sendBtn').disabled = !t.value.trim(); }
 $('input').addEventListener('input', fitInput);
 $('input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendVisitor($('input').value); } });
 $('sendBtn').onclick = () => sendVisitor($('input').value);
-document.querySelectorAll('.chip').forEach(c => c.onclick = () => sendVisitor(c.textContent));
-$('newChat').onclick = () => {
-  vid = newVid(); localStorage.setItem('gubbyVid', vid);
-  [...$('msgList').querySelectorAll('.row')].forEach(r => r.remove());
-  thinkingEl = null; typingQueue = []; $('empty').classList.remove('hidden');
-  if (vws) { vws.onclose = null; vws.close(); }
-  connectVisitor();
-};
+$('menuBtn').onclick = () => $('side').classList.toggle('open');
+
+// ----- dialogs -----
+let modalKind = null, picked = new Set(), searchText = '';
+function openModal(kind) { modalKind = kind; picked = new Set(); searchText = ''; drawModal(); $('modalBg').classList.remove('hidden'); const f = $('modal').querySelector('input[type=text]'); if (f) f.focus(); }
+function closeModal() { modalKind = null; $('modalBg').classList.add('hidden'); }
+$('modalBg').onclick = e => { if (e.target === $('modalBg')) closeModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalKind) closeModal(); });
+function refreshModal() { if (modalKind === 'add' || modalKind === 'group') { const s = $('mSearch'); const has = s && document.activeElement === s; drawModal(); if (has) { $('mSearch').focus(); } } }
+
+function personRow(v, right) {
+  const u = users[v];
+  const r = el('div', 'person');
+  const ic = el('span', 'uic', initial(u.name)); ic.style.background = colorOf(v); r.appendChild(ic);
+  r.appendChild(el('span', 'pn', u.name));
+  r.appendChild(el('span', 'st' + (u.online ? ' on' : ''), u.online ? 'online' : 'offline'));
+  if (right) r.appendChild(right);
+  return r;
+}
+
+// people you could add: everyone but you (and current members), online first, then by name
+function candidates(exclude) {
+  const q = searchText.toLowerCase();
+  return Object.keys(users).filter(v => v !== vid && !exclude.includes(v) && users[v].name.toLowerCase().includes(q))
+    .sort((a, b) => (users[b].online - users[a].online) || users[a].name.localeCompare(users[b].name)).slice(0, 100);
+}
+
+function searchBox() {
+  const s = el('input'); s.type = 'text'; s.id = 'mSearch'; s.placeholder = 'Search people'; s.value = searchText;
+  s.oninput = () => { searchText = s.value; drawPeople(); };
+  return s;
+}
+
+function drawModal() {
+  const m = $('modal'); m.innerHTML = '';
+  const c = myChats[cur];
+  const btns = el('div', 'mbtns');
+  const cancel = el('button', 'btn', 'Cancel'); cancel.onclick = closeModal;
+
+  if (modalKind === 'settings') {
+    m.appendChild(el('h3', null, 'Settings'));
+    m.appendChild(el('label', null, 'Your name (others see this in group chats)'));
+    const inp = el('input'); inp.type = 'text'; inp.maxLength = 24; inp.value = nameOf(vid); m.appendChild(inp);
+    const save = el('button', 'btn main', 'Save');
+    save.onclick = () => { const n = inp.value.trim(); if (!n) return; vsend({ t: 'rename', name: n }); closeModal(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') save.click(); };
+    btns.append(cancel, save); m.appendChild(btns);
+
+  } else if (modalKind === 'new') {
+    m.appendChild(el('h3', null, 'New group chat'));
+    m.appendChild(el('label', null, 'Group name'));
+    const inp = el('input'); inp.type = 'text'; inp.id = 'gName'; inp.maxLength = 24; inp.placeholder = 'Group chat'; m.appendChild(inp);
+    m.appendChild(el('label', null, 'Add people'));
+    m.appendChild(searchBox());
+    const box = el('div', 'people'); box.id = 'people'; m.appendChild(box);
+    const make = el('button', 'btn main', 'Create');
+    make.onclick = () => { vsend({ t: 'newGroup', name: $('gName').value.trim(), members: [...picked] }); closeModal(); };
+    btns.append(cancel, make); m.appendChild(btns);
+    drawPeople();
+
+  } else if (modalKind === 'add' && c) {
+    m.appendChild(el('h3', null, 'Add people to ' + c.name));
+    m.appendChild(searchBox());
+    const box = el('div', 'people'); box.id = 'people'; m.appendChild(box);
+    const done = el('button', 'btn main', 'Done'); done.onclick = closeModal;
+    btns.append(done); m.appendChild(btns);
+    drawPeople();
+
+  } else if (modalKind === 'group' && c) {
+    m.appendChild(el('h3', null, 'Group settings'));
+    m.appendChild(el('label', null, 'Group name'));
+    const inp = el('input'); inp.type = 'text'; inp.maxLength = 24; inp.value = c.name; m.appendChild(inp);
+    m.appendChild(el('label', null, 'Members (' + c.members.length + ')'));
+    const box = el('div', 'people');
+    c.members.forEach(v => { if (users[v]) box.appendChild(personRow(v, v === vid ? el('span', 'st', 'you') : null)); });
+    m.appendChild(box);
+    const leave = el('button', 'btn danger', 'Leave group');
+    leave.onclick = () => { if (confirm('Leave this group?')) { vsend({ t: 'leave', id: cur }); closeModal(); } };
+    const save = el('button', 'btn main', 'Save');
+    save.onclick = () => { const n = inp.value.trim(); if (n && n !== c.name) vsend({ t: 'renameGroup', id: cur, name: n }); closeModal(); };
+    btns.append(leave, el('span', 'sp'), cancel, save); m.appendChild(btns);
+  } else closeModal();
+}
+
+function drawPeople() {
+  const box = $('people'); if (!box) return;
+  box.innerHTML = '';
+  const c = myChats[cur];
+  const exclude = modalKind === 'add' && c ? c.members : [];
+  const list = candidates(exclude);
+  if (!list.length) { box.appendChild(el('div', 'nobody', searchText ? 'Nobody found.' : 'Nobody else has visited yet.')); return; }
+  list.forEach(v => {
+    if (modalKind === 'new') {
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = picked.has(v);
+      const r = personRow(v, cb);
+      r.onclick = e => { if (e.target !== cb) cb.checked = !cb.checked; cb.checked ? picked.add(v) : picked.delete(v); };
+      box.appendChild(r);
+    } else {
+      const b = el('button', 'btn', 'Add');
+      b.onclick = () => { vsend({ t: 'addMember', id: cur, vid: v }); b.disabled = true; b.textContent = 'Added'; };
+      box.appendChild(personRow(v, b));
+    }
+  });
+}
+
+$('meBtn').onclick = () => openModal('settings');
+$('newGroup').onclick = () => openModal('new');
+$('addBtn').onclick = () => openModal('add');
+$('groupBtn').onclick = () => openModal('group');
 
 // ================= operator dashboard =================
-let ows = null, chats = {}, sel = null, sound = true, unreadTotal = 0;
+let ows = null, chats = {}, opUsers = {}, sel = null, sound = true, unreadTotal = 0;
+const opName = v => (opUsers[v] ? opUsers[v].name : 'Someone');
 
 function startDash(key) {
   hideLoading();
@@ -345,103 +633,134 @@ function connectOp(key) {
   ows.onmessage = ev => {
     const m = JSON.parse(ev.data);
     if (m.t === 'denied') { sessionStorage.removeItem('gubbyOp'); location.reload(); return; }
-    if (m.t === 'list') { chats = {}; m.chats.forEach(c => chats[c.vid] = c); drawList(); drawPane(); }
-    else if (m.t === 'chat') {
-      const old = chats[m.chat.vid];
-      chats[m.chat.vid] = m.chat;
-      if (!old) alertNew(m.chat.name + ' opened GubbyGPT', m.chat.vid);
-      drawList(); if (sel === m.chat.vid) drawPane();
+    if (m.t === 'list') {
+      opUsers = {}; m.users.forEach(u => opUsers[u.vid] = u);
+      chats = {}; m.chats.forEach(c => chats[c.id] = c);
+      drawList(); drawPane();
+    } else if (m.t === 'chat') {
+      const isNew = !chats[m.chat.id];
+      chats[m.chat.id] = m.chat;
+      if (isNew) alertNew(m.chat.type === 'group' ? 'New group: ' + m.chat.name : opChatName(m.chat) + ' opened GubbyGPT', m.chat.id);
+      drawList(); if (sel === m.chat.id) drawPane();
+    } else if (m.t === 'user') {
+      opUsers[m.user.vid] = m.user; drawList(); if (sel) drawPane(true);
     } else if (m.t === 'msg') {
-      const c = chats[m.vid] || (chats[m.vid] = { vid: m.vid, name: m.name, msgs: [], online: true, created: Date.now() });
+      const c = chats[m.id]; if (!c) return;
       c.msgs.push(m.msg); c.unread = m.unread;
       if (m.msg.from === 'user') {
-        if (sel === m.vid && document.hasFocus()) markRead(m.vid);
-        alertNew(c.name + ': ' + m.msg.text, m.vid);
+        if (sel === m.id && document.hasFocus()) markRead(m.id);
+        alertNew(opName(m.msg.vid) + (c.type === 'group' ? ' in ' + c.name : '') + ': ' + m.msg.text, m.id);
       }
-      drawList(); if (sel === m.vid) drawPane();
-    } else if (m.t === 'presence') { if (chats[m.vid]) { chats[m.vid].online = m.online; drawList(); if (sel === m.vid) drawHead(); } }
-    else if (m.t === 'read') { if (chats[m.vid]) { chats[m.vid].unread = 0; drawList(); } }
-    else if (m.t === 'deleted') { delete chats[m.vid]; if (sel === m.vid) sel = null; drawList(); drawPane(); }
+      drawList(); if (sel === m.id) drawPane();
+    } else if (m.t === 'members') { if (chats[m.id]) { chats[m.id].members = m.members; drawList(); if (sel === m.id) drawPane(true); } }
+    else if (m.t === 'groupName') { if (chats[m.id]) { chats[m.id].name = m.name; drawList(); if (sel === m.id) drawPane(true); } }
+    else if (m.t === 'read') { if (chats[m.id]) { chats[m.id].unread = 0; drawList(); } }
+    else if (m.t === 'deleted') { delete chats[m.id]; if (sel === m.id) sel = null; drawList(); drawPane(); }
   };
   ows.onclose = () => { setStatus(false); setTimeout(() => connectOp(key), 1500); };
 }
 
 function setStatus(on) { $('status').classList.toggle('on', on); $('status').querySelector('span').textContent = on ? 'Connected' : 'Reconnecting…'; }
 
+const opChatName = c => (c.type === 'group' ? c.name : opName(c.members[0]));
+const anyOnline = c => c.members.some(v => opUsers[v] && opUsers[v].online);
 function lastTime(c) { return c.msgs.length ? c.msgs[c.msgs.length - 1].ts : c.created; }
 
 function drawList() {
   const list = $('list'); list.innerHTML = '';
-  const arr = Object.values(chats).sort((a, b) => (b.online - a.online) || (lastTime(b) - lastTime(a)));
+  const arr = Object.values(chats).sort((a, b) => (anyOnline(b) - anyOnline(a)) || (lastTime(b) - lastTime(a)));
   if (!arr.length) list.appendChild(el('div', 'noChats', 'No chats yet. Send a friend the link.'));
   unreadTotal = 0;
   for (const c of arr) {
     unreadTotal += c.unread || 0;
-    const it = el('div', 'item' + (c.vid === sel ? ' sel' : ''));
-    it.appendChild(el('span', 'dot' + (c.online ? ' on' : '')));
-    const tx = el('div', 'txt'); tx.appendChild(el('div', 'nm', c.name));
-    const last = c.msgs[c.msgs.length - 1];
-    tx.appendChild(el('div', 'pv', last ? (last.from === 'ai' ? 'You: ' : '') + last.text : 'No messages yet'));
+    const it = el('div', 'item' + (c.id === sel ? ' sel' : ''));
+    it.appendChild(el('span', 'dot' + (anyOnline(c) ? ' on' : '')));
+    const tx = el('div', 'txt');
+    const nm = el('div', 'nm');
+    if (c.type === 'group') nm.appendChild(el('span', 'gt', 'Group'));
+    nm.appendChild(document.createTextNode(opChatName(c)));
+    tx.appendChild(nm);
+    const last = [...c.msgs].reverse().find(x => x.from !== 'sys');
+    const who = !last ? '' : last.from === 'ai' ? 'You: ' : c.type === 'group' ? opName(last.vid) + ': ' : '';
+    tx.appendChild(el('div', 'pv', last ? who + last.text : 'No messages yet'));
     it.appendChild(tx);
     if (c.unread) it.appendChild(el('span', 'badge', c.unread));
-    it.onclick = () => openChat(c.vid);
+    it.onclick = () => openChat(c.id);
     list.appendChild(it);
   }
   document.title = (unreadTotal ? '(' + unreadTotal + ') ' : '') + 'GubbyGPT Dev';
 }
 
-function openChat(vid) {
-  sel = vid; $('dmain').classList.add('open');
-  markRead(vid); drawList(); drawPane(); $('opText').focus();
+function openChat(id) {
+  sel = id; $('dmain').classList.add('open');
+  markRead(id); drawList(); drawPane(); $('opText').focus();
 }
-function markRead(vid) {
-  const c = chats[vid]; if (!c || !c.unread) return;
-  c.unread = 0; if (ows.readyState === 1) ows.send(JSON.stringify({ t: 'read', vid }));
+function markRead(id) {
+  const c = chats[id]; if (!c || !c.unread) return;
+  c.unread = 0; if (ows.readyState === 1) ows.send(JSON.stringify({ t: 'read', id }));
 }
 
 function drawHead() {
   const c = chats[sel];
-  $('paneName').textContent = c ? c.name : 'Pick a chat';
-  $('paneOnline').textContent = c ? (c.online ? '· online' : '· offline') : '';
-  $('paneOnline').style.color = c && c.online ? '#30c07a' : '#9c91ae';
+  $('paneName').textContent = c ? opChatName(c) : 'Pick a chat';
+  const info = $('paneOnline');
+  if (!c) info.textContent = '';
+  else if (c.type === 'solo') { const on = anyOnline(c); info.textContent = on ? 'online' : 'offline'; info.style.color = on ? '#30c07a' : '#9c91ae'; }
+  else {
+    const on = c.members.filter(v => opUsers[v] && opUsers[v].online).length;
+    info.textContent = c.members.length + ' people (' + on + ' online): ' + c.members.map(opName).join(', ');
+    info.style.color = '#9c91ae';
+  }
   $('delBtn').classList.toggle('hidden', !c);
 }
-function drawPane() {
+function drawPane(headOnly) {
   drawHead();
-  const c = chats[sel], box = $('opMsgs'); box.innerHTML = '';
+  const c = chats[sel], box = $('opMsgs');
   $('opForm').classList.toggle('hidden', !c);
-  if (!c) { $('hint').textContent = Object.keys(chats).length ? 'Pick a chat on the left.' : ''; return; }
+  if (!c) { box.innerHTML = ''; $('hint').textContent = Object.keys(chats).length ? 'Pick a chat on the left.' : ''; return; }
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  box.innerHTML = '';
   for (const m of c.msgs) {
-    const d = el('div', 'om ' + m.from, m.text);
-    d.appendChild(el('small', null, (m.from === 'ai' ? 'GubbyGPT (you) · ' : '') + new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+    if (m.from === 'sys') { box.appendChild(el('div', 'om sys', m.text)); continue; }
+    const d = el('div', 'om ' + m.from);
+    if (m.from === 'user' && c.type === 'group') d.appendChild(el('span', 'sn', opName(m.vid)));
+    d.appendChild(document.createTextNode(m.text));
+    d.appendChild(el('small', null, (m.from === 'ai' ? 'GubbyGPT (you) · ' : '') + timeOf(m.ts)));
     box.appendChild(d);
   }
-  const last = c.msgs[c.msgs.length - 1];
+  const real = c.msgs.filter(m => m.from !== 'sys');
+  const last = real[real.length - 1];
   $('hint').textContent = last && last.from === 'user' ? 'They are waiting for a reply.' : '';
-  box.scrollTop = box.scrollHeight;
+  if (!headOnly || atBottom) box.scrollTop = box.scrollHeight;
 }
 
 function sendOp() {
   const text = $('opText').value.trim();
   if (!text || !sel || ows.readyState !== 1) return;
-  ows.send(JSON.stringify({ t: 'reply', vid: sel, text }));
+  ows.send(JSON.stringify({ t: 'reply', id: sel, text }));
   $('opText').value = '';
 }
 $('opForm').onsubmit = e => { e.preventDefault(); sendOp(); };
 $('opText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendOp(); } });
 $('backBtn').onclick = () => { sel = null; $('dmain').classList.remove('open'); drawList(); drawPane(); };
-$('delBtn').onclick = () => { if (sel && confirm('Delete this chat?')) ows.send(JSON.stringify({ t: 'delete', vid: sel })); };
+$('delBtn').onclick = () => { if (sel && confirm('Delete this chat?')) ows.send(JSON.stringify({ t: 'delete', id: sel })); };
 $('soundBtn').onclick = () => { sound = !sound; $('soundBtn').textContent = 'Sound: ' + (sound ? 'on' : 'off'); };
-window.addEventListener('focus', () => { if (sel) { markRead(sel); drawList(); } });
+window.addEventListener('focus', () => { if (sel && chats[sel]) { markRead(sel); drawList(); } });
 
-// alerts: small toast + beep
-let toastTimer = null, toastVid = null, actx = null;
-function alertNew(text, vid) {
-  const t = $('toast'); t.textContent = text.length > 90 ? text.slice(0, 90) + '…' : text; toastVid = vid;
+// pop-ups: on the dashboard they beep too
+let toastTimer = null, toastId = null, actx = null;
+function toast(text, id) {
+  const t = $('toast'); t.textContent = text.length > 90 ? text.slice(0, 90) + '…' : text; toastId = id;
+  t.classList.toggle('light', $('dash').classList.contains('hidden'));
   t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
-  if (sound) beep();
 }
-$('toast').onclick = () => { if (toastVid && chats[toastVid]) openChat(toastVid); $('toast').classList.remove('show'); };
+function alertNew(text, id) { toast(text, id); if (sound) beep(); }
+$('toast').onclick = () => {
+  if (!toastId) return;
+  if (!$('dash').classList.contains('hidden')) { if (chats[toastId]) openChat(toastId); }
+  else if (myChats[toastId]) { cur = toastId; delete fresh[toastId]; drawSide(); drawChat(); }
+  $('toast').classList.remove('show');
+};
 function beep() {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
