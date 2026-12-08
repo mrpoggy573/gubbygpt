@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GubbyGPT</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff7a59'/%3E%3Cstop offset='1' stop-color='%23ffb347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4c15 0 28 10 28 27 0 18-12 29-28 29S4 49 4 31C4 14 17 4 32 4z' fill='url(%23g)'/%3E%3Ccircle cx='23' cy='30' r='5' fill='%23fff'/%3E%3Ccircle cx='41' cy='30' r='5' fill='%23fff'/%3E%3Ccircle cx='24' cy='31' r='2.5' fill='%232b2140'/%3E%3Ccircle cx='42' cy='31' r='2.5' fill='%232b2140'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #fbf7f2; --panel: #ffffff; --text: #2b2140; --muted: #8a8197;
+    --line: #ece4da; --accent: #ff7a59; --accent2: #ffb347; --user: #2b2140;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  .hidden { display: none !important; }
+  button { font: inherit; cursor: pointer; }
+  .grad { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+
+  /* ---------- loading ---------- */
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--bg); z-index: 10; transition: opacity .3s; }
+  #loading .logo { width: 84px; height: 84px; animation: bob 1.4s ease-in-out infinite; }
+  #loading h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
+  .bar { width: 180px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar div { height: 100%; width: 0; border-radius: 3px; transition: width .25s; }
+  #loadText { color: var(--muted); font-size: 14px; }
+  @keyframes bob { 50% { transform: translateY(-8px) scale(1.04, .96); } }
+
+  /* ---------- visitor chat ---------- */
+  #chat { display: flex; flex-direction: column; height: 100%; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header .logo { width: 32px; height: 32px; }
+  header b { font-size: 18px; }
+  header .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; }
+  header .sp { flex: 1; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 14px; }
+  .btn:hover { background: #f6f0e8; }
+  #msgs { flex: 1; overflow-y: auto; padding: 24px 16px; }
+  .inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .row { display: flex; gap: 12px; align-items: flex-start; }
+  .row.user { justify-content: flex-end; }
+  .row .av { width: 30px; height: 30px; flex: none; margin-top: 2px; }
+  .bubble { white-space: pre-wrap; word-wrap: break-word; line-height: 1.55; font-size: 15.5px; max-width: 85%; }
+  .row.user .bubble { background: var(--user); color: #fff; padding: 10px 15px; border-radius: 18px 18px 4px 18px; }
+  .row.ai .bubble { padding-top: 5px; }
+  .cursor::after { content: "▍"; color: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .thinking { color: var(--muted); padding-top: 6px; font-size: 15px; }
+  .dots span { display: inline-block; width: 6px; height: 6px; margin-left: 3px; border-radius: 50%; background: var(--accent); animation: dot 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  #empty { text-align: center; margin-top: 12vh; }
+  #empty .logo { width: 64px; height: 64px; }
+  #empty h2 { margin: 12px 0 22px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 9px 14px; font-size: 14px; color: var(--text); }
+  .chip:hover { border-color: var(--accent); }
+  footer { padding: 10px 16px 14px; }
+  .box { max-width: 760px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 8px 8px 8px 16px; box-shadow: 0 2px 10px rgba(43,33,64,.05); }
+  .box:focus-within { border-color: #f3c2ad; }
+  textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; font-size: 15.5px; background: transparent; color: var(--text); max-height: 180px; padding: 7px 0; }
+  .send { width: 36px; height: 36px; border-radius: 50%; border: 0; color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+  .send:disabled { opacity: .35; cursor: default; }
+  .note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+  /* ---------- operator dashboard ---------- */
+  #dash { display: flex; flex-direction: column; height: 100%; background: #1d1828; color: #eee8f5; }
+  #dash header { background: #241e31; border-color: #352d45; }
+  #dash .tag { border-color: #4a4060; color: #b9aecb; }
+  #status { font-size: 13px; display: flex; align-items: center; gap: 6px; color: #b9aecb; }
+  #status i { width: 9px; height: 9px; border-radius: 50%; background: #e5484d; display: inline-block; }
+  #status.on i { background: #30c07a; }
+  .dmain { flex: 1; display: flex; min-height: 0; }
+  #list { width: 290px; border-right: 1px solid #352d45; overflow-y: auto; flex: none; }
+  .item { padding: 11px 14px; border-bottom: 1px solid #2b2439; cursor: pointer; display: flex; gap: 10px; align-items: center; }
+  .item:hover { background: #262033; }
+  .item.sel { background: #30283f; }
+  .item .dot { width: 9px; height: 9px; border-radius: 50%; background: #4a4060; flex: none; }
+  .item .dot.on { background: #30c07a; }
+  .item .txt { flex: 1; min-width: 0; }
+  .item .nm { font-weight: 600; font-size: 14px; }
+  .item .pv { font-size: 13px; color: #9c91ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { background: var(--accent); color: #fff; border-radius: 10px; font-size: 12px; font-weight: 700; padding: 1px 7px; }
+  .noChats { padding: 20px; color: #9c91ae; font-size: 14px; }
+  #pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #paneHead { padding: 12px 18px; border-bottom: 1px solid #352d45; display: flex; align-items: center; gap: 10px; min-height: 52px; }
+  #paneHead .sp { flex: 1; }
+  #opMsgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .om { max-width: 75%; padding: 9px 13px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; font-size: 15px; line-height: 1.45; }
+  .om.user { background: #352d45; align-self: flex-start; }
+  .om.ai { background: linear-gradient(135deg, #e86a4b, #e99a35); align-self: flex-end; }
+  .om small { display: block; font-size: 11px; opacity: .6; margin-top: 3px; }
+  #opForm { display: flex; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid #352d45; }
+  #opText { flex: 1; background: #262033; border: 1px solid #3d3450; border-radius: 12px; color: #eee8f5; padding: 10px 12px; max-height: 160px; }
+  #opForm button, #dash .btn { background: #30283f; border: 1px solid #4a4060; color: #eee8f5; border-radius: 10px; padding: 8px 14px; }
+  #opForm button.go { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .hint { color: #9c91ae; font-size: 13px; padding: 0 18px 4px; min-height: 18px; }
+  #backBtn { display: none; }
+  #toast { position: fixed; right: 16px; bottom: 16px; background: #30283f; border: 1px solid var(--accent); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 14px; max-width: 320px; cursor: pointer; opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; }
+  #toast.show { opacity: 1; transform: none; pointer-events: auto; }
+  @media (max-width: 700px) {
+    #list { width: 100%; }
+    .dmain.open #list { display: none; }
+    .dmain:not(.open) #pane { display: none; }
+    #backBtn { display: inline-block; }
+    header .tag { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
+    <symbol id="gubby" viewBox="0 0 64 64">
+      <path d="M32 4c15 0 28 10 28 27 0 18-12 29-28 29S4 49 4 31C4 14 17 4 32 4z" fill="url(#gg)"/>
+      <circle cx="23" cy="30" r="5" fill="#fff"/><circle cx="41" cy="30" r="5" fill="#fff"/>
+      <circle cx="24" cy="31" r="2.5" fill="#2b2140"/><circle cx="42" cy="31" r="2.5" fill="#2b2140"/>
+      <path d="M27 41q5 4 10 0" stroke="#2b2140" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- loading screen -->
+<div id="loading">
+  <svg class="logo"><use href="#gubby"/></svg>
+  <h1>GubbyGPT</h1>
+  <div class="bar"><div id="barFill" class="grad"></div></div>
+  <div id="loadText">Starting up…</div>
+</div>
+
+<!-- visitor chat -->
+<div id="chat" class="hidden">
+  <header>
+    <svg class="logo"><use href="#gubby"/></svg>
+    <b>GubbyGPT</b><span class="tag">Gubby 4.2</span>
+    <span class="sp"></span>
+    <button class="btn" id="newChat">New chat</button>
+  </header>
+  <div id="msgs"><div class="inner" id="msgList">
+    <div id="empty">
+      <svg class="logo"><use href="#gubby"/></svg>
+      <h2>What can I help with?</h2>
+      <div class="chips">
+        <button class="chip">Tell me a fun fact</button>
+        <button class="chip">Help with my homework</button>
+        <button class="chip">Write a short poem</button>
+        <button class="chip">Who are you?</button>
+      </div>
+    </div>
+  </div></div>
+  <footer>
+    <div class="box">
+      <textarea id="input" rows="1" placeholder="Message GubbyGPT"></textarea>
+      <button class="send grad" id="sendBtn" disabled title="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </div>
+    <div class="note">GubbyGPT can make mistakes.</div>
+  </footer>
+</div>
+
+<!-- operator dashboard -->
+<div id="dash" class="hidden">
+  <header>
+    <svg class="logo"><use href="#gubby"/></svg>
+    <b>GubbyGPT</b><span class="tag">Dev</span>
+    <span class="sp"></span>
+    <span id="status"><i></i><span>Connecting…</span></span>
+    <button class="btn" id="soundBtn">Sound: on</button>
+  </header>
+  <div class="dmain" id="dmain">
+    <div id="list"></div>
+    <div id="pane">
+      <div id="paneHead"><button class="btn" id="backBtn">‹</button><b id="paneName">Pick a chat</b><span id="paneOnline"></span><span class="sp"></span><button class="btn" id="delBtn">Delete</button></div>
+      <div id="opMsgs"></div>
+      <div class="hint" id="hint"></div>
+      <form id="opForm">
+        <textarea id="opText" rows="2" placeholder="Reply as GubbyGPT (Enter to send, Shift+Enter for a new line)"></textarea>
+        <button class="go" type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const wsUrl = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const avatar = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'av'); s.innerHTML = '<use href="#gubby"/>'; return s; };
+
+// ================= loading screen + secret code =================
+// Only a hash of the secret is kept in the page, so it can't be read from the source.
+const SECRET_HASH = '91fb7ea9a792a0bc8d62de5971043612c76969069775c91315b027dd90554224';
+const SECRET_LEN = 18;
+let typed = '', loadingDone = false, lastKey = 0;
+
+async function sha(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function onLoadKey(e) {
+  if (loadingDone || e.key.length !== 1) return;
+  lastKey = Date.now();
+  typed = (typed + e.key).slice(-SECRET_LEN);
+  if (typed.length === SECRET_LEN && window.crypto && crypto.subtle && await sha(typed) === SECRET_HASH) {
+    loadingDone = true;
+    sessionStorage.setItem('gubbyOp', typed);
+    document.removeEventListener('keydown', onLoadKey);
+    startDash(typed);
+  }
+}
+document.addEventListener('keydown', onLoadKey);
+
+// fake loading: about 4 s, but it waits while someone is typing
+const steps = ['Starting up…', 'Loading model…', 'Warming up…', 'Almost ready…'];
+let prog = 0;
+const loadTimer = setInterval(() => {
+  if (loadingDone) { clearInterval(loadTimer); return; }
+  if (Date.now() - lastKey < 1500) return; // pause while keys are coming in
+  prog = Math.min(100, prog + 3 + Math.random() * 6);
+  $('barFill').style.width = prog + '%';
+  $('loadText').textContent = steps[Math.min(steps.length - 1, Math.floor(prog / 26))];
+  if (prog >= 100) { clearInterval(loadTimer); setTimeout(() => { if (!loadingDone) { loadingDone = true; document.removeEventListener('keydown', onLoadKey); startChat(); } }, 250); }
+}, 250);
+
+function hideLoading() { $('loading').style.opacity = 0; setTimeout(() => $('loading').classList.add('hidden'), 300); }
+
+// operator who refreshes the dashboard tab goes straight back to it
+if (sessionStorage.getItem('gubbyOp')) { loadingDone = true; clearInterval(loadTimer); startDash(sessionStorage.getItem('gubbyOp')); }
+
+// ================= visitor =================
+function newVid() { return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''); }
+let vid = localStorage.getItem('gubbyVid');
+if (!vid) { vid = newVid(); localStorage.setItem('gubbyVid', vid); }
+
+let vws = null, waiting = false, thinkingEl = null, typingQueue = [], typingNow = false;
+
+function startChat() {
+  hideLoading();
+  $('chat').classList.remove('hidden');
+  connectVisitor();
+  $('input').focus();
+}
+
+function connectVisitor() {
+  vws = new WebSocket(wsUrl);
+  vws.onopen = () => vws.send(JSON.stringify({ t: 'visitor', vid }));
+  vws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.t === 'history') {
+      // redraw everything (also after a reconnect)
+      [...$('msgList').querySelectorAll('.row')].forEach(r => r.remove());
+      thinkingEl = null; typingQueue = [];
+      m.msgs.forEach(msg => addRow(msg, false));
+      const last = m.msgs[m.msgs.length - 1];
+      setWaiting(!!last && last.from === 'user');
+    } else if (m.t === 'msg') {
+      if (m.msg.from === 'user') addRow(m.msg, false); // also shows it in other tabs
+      else { setWaiting(false); typingQueue.push(m.msg.text); runTyping(); }
+    }
+  };
+  vws.onclose = () => setTimeout(connectVisitor, 1500);
+}
+
+function addRow(msg, animate) {
+  $('empty').classList.add('hidden');
+  if (msg.from === 'user') {
+    const row = el('div', 'row user'); row.appendChild(el('div', 'bubble', msg.text));
+    $('msgList').insertBefore(row, thinkingEl);
+    scrollDown();
+    return row;
+  }
+  const row = el('div', 'row ai'); row.appendChild(avatar());
+  const b = el('div', 'bubble', animate ? '' : msg.text); row.appendChild(b);
+  $('msgList').insertBefore(row, thinkingEl);
+  scrollDown();
+  return b;
+}
+
+function setWaiting(on) {
+  waiting = on;
+  if (on && !thinkingEl) {
+    thinkingEl = el('div', 'row ai'); thinkingEl.appendChild(avatar());
+    const t = el('div', 'thinking', 'GubbyGPT is thinking'); const d = el('span', 'dots'); d.innerHTML = '<span></span><span></span><span></span>'; t.appendChild(d);
+    thinkingEl.appendChild(t); $('msgList').appendChild(thinkingEl); scrollDown();
+  } else if (!on && thinkingEl) { thinkingEl.remove(); thinkingEl = null; }
+}
+
+// typewriter effect for new replies
+function runTyping() {
+  if (typingNow || !typingQueue.length) return;
+  typingNow = true;
+  const text = typingQueue.shift();
+  const b = addRow({ from: 'ai', text }, true);
+  b.classList.add('cursor');
+  let i = 0;
+  const step = () => {
+    i = Math.min(text.length, i + 1 + Math.floor(Math.random() * 3));
+    b.textContent = text.slice(0, i);
+    scrollDown();
+    if (i < text.length) setTimeout(step, 18 + Math.random() * 30);
+    else { b.classList.remove('cursor'); typingNow = false; runTyping(); }
+  };
+  setTimeout(step, 150);
+}
+
+function scrollDown() { const m = $('msgs'); m.scrollTop = m.scrollHeight; }
+
+function sendVisitor(text) {
+  text = text.trim();
+  if (!text || !vws || vws.readyState !== 1) return;
+  vws.send(JSON.stringify({ t: 'msg', text }));
+  $('input').value = ''; fitInput();
+  setWaiting(true);
+}
+function fitInput() { const t = $('input'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; $('sendBtn').disabled = !t.value.trim(); }
+$('input').addEventListener('input', fitInput);
+$('input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendVisitor($('input').value); } });
+$('sendBtn').onclick = () => sendVisitor($('input').value);
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => sendVisitor(c.textContent));
+$('newChat').onclick = () => {
+  vid = newVid(); localStorage.setItem('gubbyVid', vid);
+  [...$('msgList').querySelectorAll('.row')].forEach(r => r.remove());
+  thinkingEl = null; typingQueue = []; $('empty').classList.remove('hidden');
+  if (vws) { vws.onclose = null; vws.close(); }
+  connectVisitor();
+};
+
+// ================= operator dashboard =================
+let ows = null, chats = {}, sel = null, sound = true, unreadTotal = 0;
+
+function startDash(key) {
+  hideLoading();
+  $('chat').classList.add('hidden');
+  $('dash').classList.remove('hidden');
+  document.title = 'GubbyGPT Dev';
+  connectOp(key);
+}
+
+function connectOp(key) {
+  ows = new WebSocket(wsUrl);
+  ows.onopen = () => { ows.send(JSON.stringify({ t: 'op', key })); setStatus(true); };
+  ows.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.t === 'denied') { sessionStorage.removeItem('gubbyOp'); location.reload(); return; }
+    if (m.t === 'list') { chats = {}; m.chats.forEach(c => chats[c.vid] = c); drawList(); drawPane(); }
+    else if (m.t === 'chat') {
+      const old = chats[m.chat.vid];
+      chats[m.chat.vid] = m.chat;
+      if (!old) alertNew(m.chat.name + ' opened GubbyGPT', m.chat.vid);
+      drawList(); if (sel === m.chat.vid) drawPane();
+    } else if (m.t === 'msg') {
+      const c = chats[m.vid] || (chats[m.vid] = { vid: m.vid, name: m.name, msgs: [], online: true, created: Date.now() });
+      c.msgs.push(m.msg); c.unread = m.unread;
+      if (m.msg.from === 'user') {
+        if (sel === m.vid && document.hasFocus()) markRead(m.vid);
+        alertNew(c.name + ': ' + m.msg.text, m.vid);
+      }
+      drawList(); if (sel === m.vid) drawPane();
+    } else if (m.t === 'presence') { if (chats[m.vid]) { chats[m.vid].online = m.online; drawList(); if (sel === m.vid) drawHead(); } }
+    else if (m.t === 'read') { if (chats[m.vid]) { chats[m.vid].unread = 0; drawList(); } }
+    else if (m.t === 'deleted') { delete chats[m.vid]; if (sel === m.vid) sel = null; drawList(); drawPane(); }
+  };
+  ows.onclose = () => { setStatus(false); setTimeout(() => connectOp(key), 1500); };
+}
+
+function setStatus(on) { $('status').classList.toggle('on', on); $('status').querySelector('span').textContent = on ? 'Connected' : 'Reconnecting…'; }
+
+function lastTime(c) { return c.msgs.length ? c.msgs[c.msgs.length - 1].ts : c.created; }
+
+function drawList() {
+  const list = $('list'); list.innerHTML = '';
+  const arr = Object.values(chats).sort((a, b) => (b.online - a.online) || (lastTime(b) - lastTime(a)));
+  if (!arr.length) list.appendChild(el('div', 'noChats', 'No chats yet. Send a friend the link.'));
+  unreadTotal = 0;
+  for (const c of arr) {
+    unreadTotal += c.unread || 0;
+    const it = el('div', 'item' + (c.vid === sel ? ' sel' : ''));
+    it.appendChild(el('span', 'dot' + (c.online ? ' on' : '')));
+    const tx = el('div', 'txt'); tx.appendChild(el('div', 'nm', c.name));
+    const last = c.msgs[c.msgs.length - 1];
+    tx.appendChild(el('div', 'pv', last ? (last.from === 'ai' ? 'You: ' : '') + last.text : 'No messages yet'));
+    it.appendChild(tx);
+    if (c.unread) it.appendChild(el('span', 'badge', c.unread));
+    it.onclick = () => openChat(c.vid);
+    list.appendChild(it);
+  }
+  document.title = (unreadTotal ? '(' + unreadTotal + ') ' : '') + 'GubbyGPT Dev';
+}
+
+function openChat(vid) {
+  sel = vid; $('dmain').classList.add('open');
+  markRead(vid); drawList(); drawPane(); $('opText').focus();
+}
+function markRead(vid) {
+  const c = chats[vid]; if (!c || !c.unread) return;
+  c.unread = 0; if (ows.readyState === 1) ows.send(JSON.stringify({ t: 'read', vid }));
+}
+
+function drawHead() {
+  const c = chats[sel];
+  $('paneName').textContent = c ? c.name : 'Pick a chat';
+  $('paneOnline').textContent = c ? (c.online ? '· online' : '· offline') : '';
+  $('paneOnline').style.color = c && c.online ? '#30c07a' : '#9c91ae';
+  $('delBtn').classList.toggle('hidden', !c);
+}
+function drawPane() {
+  drawHead();
+  const c = chats[sel], box = $('opMsgs'); box.innerHTML = '';
+  $('opForm').classList.toggle('hidden', !c);
+  if (!c) { $('hint').textContent = Object.keys(chats).length ? 'Pick a chat on the left.' : ''; return; }
+  for (const m of c.msgs) {
+    const d = el('div', 'om ' + m.from, m.text);
+    d.appendChild(el('small', null, (m.from === 'ai' ? 'GubbyGPT (you) · ' : '') + new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+    box.appendChild(d);
+  }
+  const last = c.msgs[c.msgs.length - 1];
+  $('hint').textContent = last && last.from === 'user' ? 'They are waiting for a reply.' : '';
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendOp() {
+  const text = $('opText').value.trim();
+  if (!text || !sel || ows.readyState !== 1) return;
+  ows.send(JSON.stringify({ t: 'reply', vid: sel, text }));
+  $('opText').value = '';
+}
+$('opForm').onsubmit = e => { e.preventDefault(); sendOp(); };
+$('opText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendOp(); } });
+$('backBtn').onclick = () => { sel = null; $('dmain').classList.remove('open'); drawList(); drawPane(); };
+$('delBtn').onclick = () => { if (sel && confirm('Delete this chat?')) ows.send(JSON.stringify({ t: 'delete', vid: sel })); };
+$('soundBtn').onclick = () => { sound = !sound; $('soundBtn').textContent = 'Sound: ' + (sound ? 'on' : 'off'); };
+window.addEventListener('focus', () => { if (sel) { markRead(sel); drawList(); } });
+
+// alerts: small toast + beep
+let toastTimer = null, toastVid = null, actx = null;
+function alertNew(text, vid) {
+  const t = $('toast'); t.textContent = text.length > 90 ? text.slice(0, 90) + '…' : text; toastVid = vid;
+  t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+  if (sound) beep();
+}
+$('toast').onclick = () => { if (toastVid && chats[toastVid]) openChat(toastVid); $('toast').classList.remove('show'); };
+function beep() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; g.gain.setValueAtTime(.12, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .25);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .25);
+  } catch (e) {}
+}
+</script>
+</body>
+</html>
