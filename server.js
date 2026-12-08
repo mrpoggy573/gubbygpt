@@ -174,14 +174,16 @@ wss.on('connection', ws => {
         save();
         userChanged(me);
 
-      } else if (m.t === 'newGroup') {
-        const name = cleanName(m.name) || 'Group chat';
-        const others = Array.isArray(m.members) ? m.members.filter(v => typeof v === 'string' && users[v] && v !== me) : [];
+      } else if (m.t === 'newChat') {
+        // a new chat is either just you + GubbyGPT ('solo') or a group with other people
+        const group = m.kind === 'group';
+        const name = cleanName(m.name) || (group ? 'Group chat' : 'New chat');
+        const others = group && Array.isArray(m.members) ? m.members.filter(v => typeof v === 'string' && users[v] && v !== me) : [];
         const members = [me, ...new Set(others)].slice(0, MAX_MEMBERS);
         dropOldest(chats, MAX_CHATS);
         const id = newId();
-        chats[id] = { type: 'group', name, members, created: Date.now(), unread: 0, msgs: [] };
-        chats[id].msgs.push({ from: 'sys', text: users[me].name + ' made the group', ts: Date.now() });
+        chats[id] = { type: group ? 'group' : 'solo', name, members, created: Date.now(), unread: 0, msgs: [] };
+        if (group) chats[id].msgs.push({ from: 'sys', text: users[me].name + ' made the group', ts: Date.now() });
         save();
         toMembers(chats[id], { t: 'chatAdd', chat: chatForVisitor(id), by: me });
         toOps({ t: 'chat', chat: chatForOp(id) });

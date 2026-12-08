@@ -12,12 +12,12 @@ A pretend AI chat for pranking friends. Every "AI" reply is typed by you, live.
 
 Each friend's chat is saved, so refreshing the page keeps it.
 
-## Group chats
+## Chats and groups
 
 - In **Settings** (bottom left) friends can change their name.
-- **+ New group chat** makes a group. You pick a name and tick the people to add (anyone who has visited the site; online people are listed first).
+- **+ New chat** opens a menu: give the chat a name and pick **Solo** (just them and GubbyGPT) or **Group**. For a group, tick the people to add (anyone who has visited the site; online people first).
 - In a group, **Add people** adds more people, and **Group settings** renames the group or leaves it.
-- GubbyGPT is in every group. Groups show on your dashboard with a "Group" tag, and you reply the same way.
+- GubbyGPT is in every chat. Groups show on your dashboard with a "Group" tag, and you reply the same way.
 
 ## Saving
 

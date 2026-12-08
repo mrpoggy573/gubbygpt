@@ -33,7 +33,7 @@
   .sideTop { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
   .sideTop .logo { width: 30px; height: 30px; }
   .sideTop b { font-size: 18px; }
-  #newGroup { margin: 4px 12px 10px; text-align: left; }
+  #newChatBtn { margin: 4px 12px 10px; text-align: left; }
   #chatList { flex: 1; overflow-y: auto; padding: 0 8px; }
   .ci { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
   .ci:hover { background: #ece3d7; }
@@ -112,6 +112,9 @@
   .person .st.on { color: #1f9d5c; }
   .person input { width: 17px; height: 17px; accent-color: var(--accent); }
   .nobody { padding: 14px; color: var(--muted); font-size: 14px; }
+  .seg { display: flex; background: var(--side); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; border: 0; background: transparent; border-radius: 8px; padding: 7px; font-size: 14px; color: var(--muted); }
+  .seg button.on { background: var(--panel); color: var(--text); font-weight: 600; box-shadow: 0 1px 4px rgba(43,33,64,.1); }
   .mbtns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
   .mbtns .sp { flex: 1; }
   .err { color: #c8344a; font-size: 13px; min-height: 0; }
@@ -195,7 +198,7 @@
 <div id="chat" class="hidden">
   <aside id="side">
     <div class="sideTop"><svg class="logo"><use href="#gubby"/></svg><b>GubbyGPT</b></div>
-    <button class="btn" id="newGroup">+ New group chat</button>
+    <button class="btn" id="newChatBtn">+ New chat</button>
     <div id="chatList"></div>
     <button class="btn" id="meBtn"><span class="ic" id="meIc"></span><span class="n" id="meName"></span><span>Settings</span></button>
   </aside>
@@ -359,7 +362,7 @@ function connectVisitor() {
 }
 
 // ----- sidebar -----
-function chatTitle(c) { return c.type === 'solo' ? 'GubbyGPT' : c.name; }
+function chatTitle(c) { return c.id === vid ? 'GubbyGPT' : c.name; }
 function drawSide() {
   const list = $('chatList'); list.innerHTML = '';
   const add = (c) => {
@@ -374,10 +377,7 @@ function drawSide() {
     list.appendChild(it);
   };
   if (myChats[vid]) add(myChats[vid]);
-  const groups = Object.values(myChats).filter(c => c.type === 'group')
-    .sort((a, b) => lastTs(b) - lastTs(a));
-  if (groups.length) list.appendChild(el('div', 'sideLabel', 'Group chats'));
-  groups.forEach(add);
+  Object.values(myChats).filter(c => c.id !== vid).sort((a, b) => lastTs(b) - lastTs(a)).forEach(add);
   $('meName').textContent = nameOf(vid);
   $('meIc').textContent = initial(nameOf(vid));
   $('meIc').style.background = colorOf(vid);
@@ -508,12 +508,12 @@ $('sendBtn').onclick = () => sendVisitor($('input').value);
 $('menuBtn').onclick = () => $('side').classList.toggle('open');
 
 // ----- dialogs -----
-let modalKind = null, picked = new Set(), searchText = '';
-function openModal(kind) { modalKind = kind; picked = new Set(); searchText = ''; drawModal(); $('modalBg').classList.remove('hidden'); const f = $('modal').querySelector('input[type=text]'); if (f) f.focus(); }
+let modalKind = null, picked = new Set(), searchText = '', newKind = 'solo', newName = '';
+function openModal(kind) { modalKind = kind; picked = new Set(); searchText = ''; newKind = 'solo'; newName = ''; drawModal(); $('modalBg').classList.remove('hidden'); const f = $('modal').querySelector('input[type=text]'); if (f) f.focus(); }
 function closeModal() { modalKind = null; $('modalBg').classList.add('hidden'); }
 $('modalBg').onclick = e => { if (e.target === $('modalBg')) closeModal(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalKind) closeModal(); });
-function refreshModal() { if (modalKind === 'add' || modalKind === 'group') { const s = $('mSearch'); const has = s && document.activeElement === s; drawModal(); if (has) { $('mSearch').focus(); } } }
+function refreshModal() { if (modalKind === 'add' || modalKind === 'group' || (modalKind === 'new' && newKind === 'group')) { const s = $('mSearch'); const has = s && document.activeElement === s; drawModal(); if (has) { $('mSearch').focus(); } } }
 
 function personRow(v, right) {
   const u = users[v];
@@ -554,14 +554,27 @@ function drawModal() {
     btns.append(cancel, save); m.appendChild(btns);
 
   } else if (modalKind === 'new') {
-    m.appendChild(el('h3', null, 'New group chat'));
-    m.appendChild(el('label', null, 'Group name'));
-    const inp = el('input'); inp.type = 'text'; inp.id = 'gName'; inp.maxLength = 24; inp.placeholder = 'Group chat'; m.appendChild(inp);
-    m.appendChild(el('label', null, 'Add people'));
-    m.appendChild(searchBox());
-    const box = el('div', 'people'); box.id = 'people'; m.appendChild(box);
+    m.appendChild(el('h3', null, 'New chat'));
+    m.appendChild(el('label', null, 'Chat name'));
+    const inp = el('input'); inp.type = 'text'; inp.id = 'gName'; inp.maxLength = 24; inp.value = newName;
+    inp.placeholder = newKind === 'group' ? 'Group chat' : 'New chat';
+    inp.oninput = () => { newName = inp.value; };
+    m.appendChild(inp);
+    const seg = el('div', 'seg');
+    [['solo', 'Solo'], ['group', 'Group']].forEach(([k, label]) => {
+      const b = el('button', newKind === k ? 'on' : '', label);
+      b.onclick = () => { newKind = k; drawModal(); $('gName').focus(); };
+      seg.appendChild(b);
+    });
+    m.appendChild(seg);
+    if (newKind === 'group') {
+      m.appendChild(el('label', null, 'Add people to the group'));
+      m.appendChild(searchBox());
+      const box = el('div', 'people'); box.id = 'people'; m.appendChild(box);
+    }
     const make = el('button', 'btn main', 'Create');
-    make.onclick = () => { vsend({ t: 'newGroup', name: $('gName').value.trim(), members: [...picked] }); closeModal(); };
+    make.onclick = () => { vsend({ t: 'newChat', kind: newKind, name: newName.trim(), members: [...picked] }); closeModal(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') make.click(); };
     btns.append(cancel, make); m.appendChild(btns);
     drawPeople();
 
@@ -611,7 +624,7 @@ function drawPeople() {
 }
 
 $('meBtn').onclick = () => openModal('settings');
-$('newGroup').onclick = () => openModal('new');
+$('newChatBtn').onclick = () => openModal('new');
 $('addBtn').onclick = () => openModal('add');
 $('groupBtn').onclick = () => openModal('group');
 
@@ -662,7 +675,7 @@ function connectOp(key) {
 
 function setStatus(on) { $('status').classList.toggle('on', on); $('status').querySelector('span').textContent = on ? 'Connected' : 'Reconnecting…'; }
 
-const opChatName = c => (c.type === 'group' ? c.name : opName(c.members[0]));
+const opChatName = c => (c.type === 'group' ? c.name : opName(c.members[0]) + (c.name ? ' · ' + c.name : ''));
 const anyOnline = c => c.members.some(v => opUsers[v] && opUsers[v].online);
 function lastTime(c) { return c.msgs.length ? c.msgs[c.msgs.length - 1].ts : c.created; }
 
